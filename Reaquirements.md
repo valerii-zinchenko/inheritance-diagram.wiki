@@ -1,0 +1,35 @@
+## Node
+
+1. It should have a name property
+1. It should know its parent nodes (order is not important)
+1. It should know own child nodes (order is not important)
+1. It should know nodes which was mixed in (order is not important)
+
+
+## Diagram
+
+1. All parent nodes should be displayed
+1. Children nodes:
+	1. All own children should be displayed
+	1. Next levels of inheritance should be displayed if:
+		- The amount of own children is not more that 5
+		- The amount of next children level is not more than 3
+1. All mixed in nodes should be displayed
+
+
+### View recommendations
+
+- Rectangle with a node name inside, aligned by center
+- display `(+)` after the node name to indicate that that node has children that are not displayed on the current diagram
+- The whole area should behave as a link to redirect to an appropriate node description
+- Colors:
+	- Border:
+		- Solid black - node with an available description
+		- Solid gray - node without a description
+		- Dashed orange - mixed in node
+	- Area:
+		- Gray - active node
+		- No/white - any other nodes
+- Connecting lines:
+	- Child -> Parent - solid line
+	- Child -> Mix in - dashed line
