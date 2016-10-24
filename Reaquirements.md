@@ -30,6 +30,6 @@
 	- Area:
 		- Gray - active node
 		- No/white - any other nodes
-- Connecting lines:
-	- Child -> Parent - solid line
-	- Child -> Mix in - dashed line
+- Connecting arrows:
+	- to a parent node - solid black arrow
+	- to a mixed in node - dashed orange arrow
