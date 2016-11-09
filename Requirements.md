@@ -5,14 +5,14 @@
 1. It should know own child nodes (order is not important, FIFO will be used)
 1. It should know nodes which was mixed in (order is not important, FIFO will be used)
 
-### `Node`
+### `NodeData`
 
 Raw node data structure, which will be accepted as input argument for further processing.
 
 ```js
 {
 	name: '',
-	parents: [],
+	parent: '',
 	children: [],
 	mixins: []
 }
@@ -115,6 +115,16 @@ This builds a diagram for a single `node`. `nodeMap` is required for identifying
 
 
 ### v2
+
+### To [`NodeData`](#nodedata)
+
+```js
+{
+	...
+	parents: [],
+	...
+}
+```
 
 #### To [Node description](#node-description)
 
