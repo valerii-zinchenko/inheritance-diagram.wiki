@@ -1,3 +1,26 @@
+## Architecture
+
+```
+            ________________________________________________________________________
+           |                                                                        |
+           | library                                                                |
+           |                                                                        |
+           |                                                                        |
+           |                ***************************************                 |
+           |                * core                                *                 |
+           |                *                                     *                 |
+ _______   |   +---------+  *   +-------------+    +-----------+  *   +---------+   |    ________
+|       |  |   |         |  *   |             |    |           |  *   |         |   |   |        |
+| input |--+-->| input   |--+-->| positioning |--->| rendering |--+-->| output  |---+-->| output |
+|_______|  |   | adapter |  *   | strategy    |    | engine    |  *   | adapter |   |   |________|
+           |   |         |  *   |             |    |           |  *   |         |   |
+           |   +---------+  *   +-------------+    +-----------+  *   +---------+   |
+           |                *                                     *                 |
+           |                ***************************************                 |
+           |________________________________________________________________________|
+```
+
+
 ## Node description
 
 1. It should have a name property
@@ -112,21 +135,4 @@ This builds a diagram for a single `node`. `nodeMap` is required for identifying
 	1. Next levels of inheritance should be displayed if:
 		- The amount of own children is not more that 5
 		- The amount of next children level is not more than 3
-
-
-### v2
-
-### To [`NodeData`](#nodedata)
-
-```js
-{
-	...
-	parents: [],
-	...
-}
-```
-
-#### To [Node description](#node-description)
-
-2. It should know own parent nodes (order is not important, FIFO will be used) - support of multiple inheritance
 
