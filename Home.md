@@ -1,138 +1,52 @@
-## Architecture
+## Architecture diagram
 
-```
-            ________________________________________________________________________
-           |                                                                        |
-           | library                                                                |
-           |                                                                        |
-           |                                                                        |
-           |                ***************************************                 |
-           |                * core                                *                 |
-           |                *                                     *                 |
- _______   |   +---------+  *   +-------------+    +-----------+  *   +---------+   |    ________
-|       |  |   |         |  *   |             |    |           |  *   |         |   |   |        |
-| input |--+-->| input   |--+-->| positioning |--->| rendering |--+-->| output  |---+-->| output |
-|_______|  |   | adapter |  *   | strategy    |    | engine    |  *   | adapter |   |   |________|
-           |   |         |  *   |             |    |           |  *   |         |   |
-           |   +---------+  *   +-------------+    +-----------+  *   +---------+   |
-           |                *                                     *                 |
-           |                ***************************************                 |
-           |________________________________________________________________________|
-```
+![Architecture diagram](architecture.png)
+
+1. The name of node of interest, map of nodes (node name - node info) and optional options should be provided on the library input
+1. If options were provided, then library sets the options to the internal respective processing node
+1. Input adapter
+	1. Let _NOI_ will be the result of creating a `GraphNode` from the data of node of interest. The data is taken from the map of nodes
+	1. Replace all related node names (parent, mixes, children) inside of the _NOI_ into `GraphNode`. All node data is taken from the map of nodes. If data for some node is missing, then an empty `GraphNode` will be created
+1. Transfer _NOI_ to the positioning processor
+	1. Set the relative positions of _NOI_ and all related to it nodes
+
+		NOTE 1: Here the final physical node dimensions and spacings are not taken into the account
+
+		NOTE 2: Currently the position of parent, mixin and child nodes cannot be changed (parent nodes are top, mixins are left and children are bottom)
+
+1. Transfer the updated _NOI_ to the rendering processor
+	1. Scale the relative coordinate system to the final rendered coordinate system
+	1. Create the main SVG container
+	1. Create visual elements for each node
+		* Make links from node if possible
+		* Add specific classes
+	1. Create connecting lines
+1. Transfer the created SVG container to the output adapter
+	1. Add default and custom CSS
+	1. Convert the SVG element into the string
+	1. Let _result_ be the SVG element converted into the string
+1. Return _result_
 
 
-## Node description
-
-1. It should have a name property
-1. It should know own parent node
-1. It should know own child nodes (order is not important, FIFO will be used)
-1. It should know nodes which was mixed in (order is not important, FIFO will be used)
-
-### `NodeData`
-
-Raw node data structure, which will be accepted as input argument for further processing.
+### Example of map of nodes
 
 ```js
 {
-	name: '',
-	parent: '',
-	children: [],
-	mixins: []
+	Node: {
+		parent: 'ParentNode',
+		children: ['Child', 'Child2'],
+		mixes:['Mixin', 'Mixin2', 'Mixin3']
+	},
+	ParentNode: {
+		parent: 'Object',
+		children: ['Node'],
+		link: '#ParentNode'
+	},
+	Child2: {
+		link: '#Child2'
+	},
+	Mixin3: {
+		link: '#Mixin3'
+	}
 }
 ```
-
-
-## Diagram
-
-1. All parent nodes till the root parent node
-1. All own children should be displayed
-1. All mixed in nodes should be displayed
-
-
-## Building
-
-### Abstract `getParentStack(nodeName, nopeMap)`
-
-1. Let `node` will be the [node description](#node-description), which is stored in `nodeMap` under the name `nodeName`
-1. If `node` is **null** after lookup into the `nodeMap`, then
-	1. This is unreachable node and it should return an empty array
-1. If `state` is **undefined** or **none** then
-	1. Let `node._parentStack` be an empty array
-	1. Set `state` for the `node` to **in progress**
-	1. If `node` has `parent` property, then
-		1. Push `node.parent` into the `node._parentStack`
-		1. Concatenate the `node._parentStack` with the result of `getParentStack(node.parent, nodeMap)` and store the concatenation result in into `node._parentStack`
-	1. Set `state` for the `node` to **done**
-	1. Return `node._parentStack`
-1. Else if `state` is **in progress**, then
-	1. Throw an exception that cyclic dependency was occurred
-1. Else if `state` is **done**, then
-	1. Return `node._parentStack`
-
-
-### Abstract build diagram function `buildDiagramFor(node, nodeMap)`
-
-This builds a diagram for a single `node`. `nodeMap` is required for identifying a stack of parent nodes. The resulting format and exact representation is not covered here. For more details refer to [view recommendations](#view-recommendations)
-
-1. Render `node`
-1. Let `parents` be the result of `getParentStack(node, nodeMap)`
-1. Render `parents` and connect them with rendered `node`
-1. Render own children only (`node.children`) and connect them with rendered `node`
-1. Render own mixins only (`node.mixins`) and connect them with rendered `node`
-1. Return the resulting diagram
-
-### Build diagrams `build(path)`
-
-1. Path to the folder where the resulting diagrams will be stored is required
-1. Let `nodes` be an array of [node descriptions](#node-description) which will be passed as input argument
-1. Let `nodeMap` be the converted array of nodes to the map, where the key will be a node name and the value is a [node description](#node-description)
-
-	*This will guarantie that there is no node diplicates.*
-
-1. For each `name` in the `nodeMap`, do
-	1. Let `node` be the [node descriptions](#node-description) stored in the map under the name **name**
-	1. Let `result` will be the result of `buildDiagramFor(node, nodeMap)`
-	1. Save `result` in SVG format with the name `name` to the path `path`
-
-
-## View recommendations
-
-- Rectangle with a node name inside, aligned by center
-- display `(+)` after the node name to indicate that that node has children that are not displayed on the current diagram
-- The whole area should behave as a link to redirect to an appropriate node description
-- All displayed nodes should have the same dimension
-- Node should be vertically and horizontally equidistant
-	- horizontal step - 10px
-	- vertical step - 25px
-- Parent nodes should be positioned on one side, child nodes on the other
-
-	*For example parent nodes are positioned on top of the diagram and child nodes on the bottom.*
-
-- Connecting lines are starting and ending at the center of a node edge
-
-### Colors:
-
-- Border:
-	- Solid black - node with an available description
-	- Solid gray - node without a description
-	- Dashed orange - mixed in node
-- Area:
-	- Gray - active node
-	- No/white - any other nodes
-- Connecting arrows:
-	- to a parent node - solid black arrow
-	- to a mixed in node - dashed orange arrow
-
-
-## Roadmap
-
-### v1.1
-
-#### To [Diagram](#diagram)
-
-1. Children nodes:
-	1. All own children should be displayed
-	1. Next levels of inheritance should be displayed if:
-		- The amount of own children is not more that 5
-		- The amount of next children level is not more than 3
-
