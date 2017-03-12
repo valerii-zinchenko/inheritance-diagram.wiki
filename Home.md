@@ -1,6 +1,6 @@
 ## Architecture diagram
 
-![Architecture diagram](architecture.png)
+![Architecture diagram](wiki/architecture.png)
 
 1. The name of node of interest, map of nodes (node name - node info) and optional options should be provided on the library input
 1. If options were provided, then library sets the options to the internal respective processing node
