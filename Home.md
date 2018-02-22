@@ -8,13 +8,14 @@
 	1. Let _NOI_ will be the result of creating a `GraphNode` from the data of node of interest. The data is taken from the map of nodes
 	1. Replace all related node names (parent, mixes, children) inside of the _NOI_ into `GraphNode`. All node data is taken from the map of nodes. If data for some node is missing, then an empty `GraphNode` will be created
 1. Transfer _NOI_ to the positioning processor
-	1. Set the relative positions of _NOI_ and all related to it nodes
+	1. Generate a grid of nodes related to _NOI_
 
 		NOTE 1: Here the final physical node dimensions and spacings are not taken into the account
 
 		NOTE 2: Currently the position of parent, mixin and child nodes cannot be changed (parent nodes are top, mixins are left and children are bottom)
 
-1. Transfer the updated _NOI_ to the rendering processor
+	1. Center all nodes relative to _NOI_
+1. Transfer the grid of nodes and _NOI_ to the rendering processor
 	1. Scale the relative coordinate system to the final rendered coordinate system
 	1. Create the main SVG container
 	1. Create visual elements for each node
@@ -43,7 +44,8 @@
 		link: '#ParentNode'
 	},
 	Child2: {
-		link: '#Child2'
+		link: '#Child2',
+		children: ['Child3', 'Child4']
 	},
 	Mixin3: {
 		link: '#Mixin3'
